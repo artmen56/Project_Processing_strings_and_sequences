@@ -44,6 +44,33 @@ std::string deleteExtraSpaces(const std::string& s) {
     return editedString;
 }
 
+std::string deleteRepeatedPunctuation(const std::string& s) {
+    std::string editedString = "";
+    bool hasEllipsis = false;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '.' || s[i] == ',' || s[i] == '!' || s[i] == '?') {
+            if((s[i] == '.' && s[i - 1] == '.' && s[i - 2] == '.') && ((s.size() - i) >= 3)) {
+                hasEllipsis = true;
+
+            }
+
+            if (s[i + 1] == '.' || s[i + 1] == ',' || s[i + 1] == '!' || s[i + 1] == '?') {
+                continue;
+            } 
+        }
+        
+        if (hasEllipsis) {
+            editedString += "...";
+            hasEllipsis = false;
+            continue;
+        }
+
+        editedString += s[i];
+    }
+
+    return editedString;
+}
+
 int main() {
     std::string inputText;
     int choice;
@@ -94,8 +121,11 @@ int main() {
 
     std::cout << "=======РЕДАКТИРОВАНИЕ СТРОКИ=======" << '\n';
     std::cout << "=======Удаление лишних пробелов=======" << '\n';
-    std::string editedString = deleteExtraSpaces(inputText);
-    std::cout << "Строка после удаления лишних пробелов: " << editedString << '\n';
+    std::string editedString1 = deleteExtraSpaces(inputText);
+    std::cout << "Строка после удаления лишних пробелов: " << editedString1 << '\n';
+    std::cout << "=======Удаление повторяющихся знаков препинания=======" << '\n';
+    std::string editedString2 = deleteRepeatedPunctuation(inputText);
+    std::cout << "Строка после удаления повторяющихся знаков препинания: " << editedString2 << '\n';
 
     return 0;
 }
