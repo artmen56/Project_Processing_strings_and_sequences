@@ -24,6 +24,26 @@ std::vector<std::string> splittingAStringIntoWords(const std::string& s) {
     return words;
 }
 
+std::string deleteExtraSpaces(const std::string& s) {
+    std::string editedString = "";
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == ' ') {
+
+            if (editedString.size() == 0 || i + 1 == s.size()) {
+                continue;
+            }
+
+            if (s[i + 1] == ' ' || s[i + 1] == '.') {
+                continue;
+            }
+        }
+
+        editedString += s[i];
+    }
+    
+    return editedString;
+}
+
 int main() {
     std::string inputText;
     int choice;
@@ -71,5 +91,11 @@ int main() {
     for (const auto& word : words) {
         std::cout << word << std::endl;
     }
+
+    std::cout << "=======РЕДАКТИРОВАНИЕ СТРОКИ=======" << '\n';
+    std::cout << "=======Удаление лишних пробелов=======" << '\n';
+    std::string editedString = deleteExtraSpaces(inputText);
+    std::cout << "Строка после удаления лишних пробелов: " << editedString << '\n';
+
     return 0;
 }
