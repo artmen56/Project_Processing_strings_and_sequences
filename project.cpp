@@ -265,9 +265,7 @@ std::vector<int> printLengthEveryWord(const std::vector<std::string>& words) {
     return arrWithWordLength;
 }
 
-std::vector<std::string> removeCharactersFromWords(
-    const std::vector<std::string>& words,
-    const std::string& charactersToRemove) {
+std::vector<std::string> removeCharactersFromWords(const std::vector<std::string>& words, const std::string& charactersToRemove) {
     std::vector<std::string> editedWords;
 
     for (const auto& word : words) {
@@ -491,6 +489,7 @@ std::vector<int> boyerMooreSearch(const std::string& text, const std::string& pa
 }
 
 void checkSearchTest(const std::string& text, const std::string& pattern, const std::vector<int>& expectedPositions) {
+    
     using std::chrono::duration_cast;
     using std::chrono::nanoseconds;
     using std::chrono::steady_clock;
@@ -542,6 +541,7 @@ void checkSearchTest(const std::string& text, const std::string& pattern, const 
     }
     std::cout << '\n';
 }
+
 void runSearchTests() {
     const std::string pattern5 = "abcde";
     const std::string text1000 =
@@ -560,6 +560,36 @@ void runSearchTests() {
     const std::string textWithoutMatch(100000, 'a');
     const std::string patternWithoutMatch = std::string(19, 'a') + 'b';
     checkSearchTest(textWithoutMatch, patternWithoutMatch, {});
+}
+
+std::vector<std::string> removeDuplicateWords(const std::vector<std::string>& words) {
+    std::vector<std::string> uniqueWords;
+
+    for (const auto& word : words) {
+        bool alreadyAdded = false;
+
+        for (const auto& savedWord : uniqueWords) {
+            if (word.size() != savedWord.size()) {
+                continue;
+            }
+
+            std::size_t i = 0;
+            while (i < word.size() && word[i] == savedWord[i]) {
+                ++i;
+            }
+
+            if (i == word.size()) {
+                alreadyAdded = true;
+                break;
+            }
+        }
+
+        if (!alreadyAdded) {
+            uniqueWords.push_back(word);
+        }
+    }
+
+    return uniqueWords;
 }
 
 int main() {
@@ -839,6 +869,25 @@ int main() {
     std::cout << '\n';
 
     std::cout << "=======ИНДИВИДУАЛЬНОЕ ЗАДАНИЕ=======" << '\n';
+    while (true) {
+        std::cout << "Введите последовательность (пустая строка = выход): " << '\n';
+        std::string sequence;
+
+        if (!std::getline(std::cin, sequence) || sequence.empty()) {
+            std::cout << "Выход" << '\n';
+            break;
+        }
+
+        const std::vector<std::string> words = splittingAStringIntoWords(sequence);
+        const std::vector<std::string> uniqueWords = removeDuplicateWords(words);
+
+        std::cout << "Cписок слов, после удаления дубликатов: " << '\n';
+        for (const auto& word : uniqueWords) {
+            std::cout << word << '\n';
+        }
+        
+        std::cout << '\n';
+    }
 
 
     return 0;
