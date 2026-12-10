@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <fstream>
 #include <limits>
+#include <chrono>
 
 std::vector<std::string> splittingAStringIntoWords(const std::string& s) {
     std::vector<std::string> words;
@@ -489,6 +490,77 @@ std::vector<int> boyerMooreSearch(const std::string& text, const std::string& pa
     return results;
 }
 
+void checkSearchTest(const std::string& text, const std::string& pattern, const std::vector<int>& expectedPositions) {
+    using std::chrono::duration_cast;
+    using std::chrono::nanoseconds;
+    using std::chrono::steady_clock;
+
+    const int runs = text.size() <= 1000 ? 1000 : 20;
+
+    std::vector<int> linearPositions;
+    std::vector<int> kmpPositions;
+    std::vector<int> boyerMoorePositions;
+
+    const auto linearStart = steady_clock::now();
+    for (int i = 0; i < runs; ++i) {
+        linearPositions = linearSearchSub(text, pattern);
+    }
+    const auto linearFinish = steady_clock::now();
+    const auto linearNs =
+        duration_cast<nanoseconds>(linearFinish - linearStart).count();
+
+    const auto kmpStart = steady_clock::now();
+    for (int i = 0; i < runs; ++i) {
+        kmpPositions = KMPSearch(text, pattern);
+    }
+    const auto kmpFinish = steady_clock::now();
+    const auto kmpNs =
+        duration_cast<nanoseconds>(kmpFinish - kmpStart).count();
+
+    const auto boyerMooreStart = steady_clock::now();
+    for (int i = 0; i < runs; ++i) {
+        boyerMoorePositions = boyerMooreSearch(text, pattern);
+    }
+    const auto boyerMooreFinish = steady_clock::now();
+    const auto boyerMooreNs =
+        duration_cast<nanoseconds>(boyerMooreFinish - boyerMooreStart).count();
+
+    std::cout << "Длина текста: " << text.size() << '\n';
+    std::cout << "Длина шаблона: " << pattern.size() << '\n';
+    std::cout << "Прогонов на алгоритм: " << runs << '\n';
+
+    std::cout << "Линейный поиск | среднее время: " << static_cast<double>(linearNs) / runs << " нс" << '\n';
+    std::cout << "КМП | среднее время: " << static_cast<double>(kmpNs) / runs << " нс" << '\n';
+    std::cout << "Бойер-Мур | среднее время: " << static_cast<double>(boyerMooreNs) / runs << " нс" << '\n';
+
+    if (linearPositions == expectedPositions &&
+        kmpPositions == expectedPositions &&
+        boyerMoorePositions == expectedPositions) {
+        std::cout << "Тест для алгоритмов поиска пройден" << '\n';
+    } else {
+        std::cout << "Тест для алгоритмов поиска не пройден" << '\n';
+    }
+    std::cout << '\n';
+}
+void runSearchTests() {
+    const std::string pattern5 = "abcde";
+    const std::string text1000 =
+        std::string(120, 'x') + pattern5 + std::string(875, 'x');
+    checkSearchTest(text1000, pattern5, {120});
+
+    const std::string pattern10 = "abcdefghij";
+    const std::string text10000 =
+        pattern10 + std::string(9980, 'x') + pattern10;
+    checkSearchTest(text10000, pattern10, {0, 9990});
+
+    const std::string pattern20 = "abcdefghijklmnopqrst";
+    const std::string text100000 = std::string(99980, 'x') + pattern20;
+    checkSearchTest(text100000, pattern20, {99980});
+
+    const std::string textWithoutMatch(100000, 'a');
+    const std::string patternWithoutMatch = std::string(19, 'a') + 'b';
+    checkSearchTest(textWithoutMatch, patternWithoutMatch, {});
+}
 
 int main() {
     std::string inputText;
@@ -677,7 +749,8 @@ int main() {
     std::cout << '\n';
 
     std::cout << "=======Удаление из всех слов заданный пользователем набор букв и (или) цифр=======" << '\n';
-    std::cout << "Введите буквы и цифры, которые нужно удалить: ";    std::string charactersToRemove;
+    std::cout << "Введите буквы и цифры, которые нужно удалить: ";
+    std::string charactersToRemove;
     if (!std::getline(std::cin, charactersToRemove)) {
         std::cerr << "Не удалось прочитать символы для удаления." << '\n';
         return 1;
@@ -755,10 +828,18 @@ int main() {
     std::cout << "=======Алгоритм Бойера-Мура=======" << '\n';
     std::vector<int> boyerMoorePositions = boyerMooreSearch(inputText, pattern);
     std::cout << "Подстрока найдена на позициях:" << '\n';
-    for (int pos : kmpPositions) {
+    for (int pos : boyerMoorePositions) {
         std::cout << pos << '\n';
     }
     std::cout << '\n';
+
+    std::cout << "=======СРАВНЕНИЕ АЛГОРИТМОВ ПОИСКА=======" << '\n';
+    runSearchTests();
+
+    std::cout << '\n';
+
+    std::cout << "=======ИНДИВИДУАЛЬНОЕ ЗАДАНИЕ=======" << '\n';
+
 
     return 0;
 }
