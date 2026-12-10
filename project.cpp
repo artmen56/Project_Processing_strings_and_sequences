@@ -369,6 +369,127 @@ void printWordsInColumns(const std::vector<std::string>& words) {
     }
 }
 
+std::vector<int> linearSearchSub(const std::string& S, const std::string& P) {
+    std::vector<int> results;
+    int n = S.length();
+    int m = P.length();  // длина предыдущего наибольшего префикса-суффикса
+
+    for (int i = 0; i <= n - m; ++i) {
+        int j;
+        for (j = 0; j < m; ++j) {
+            if (S[i + j] != P[j]) {
+                break;
+            }
+        }
+        
+        if (j == m) {
+            results.push_back(i);
+        }
+    }
+    return results;
+}
+
+std::vector<int> computeLPSArray(const std::string& pat) {
+    int m = pat.size();
+    std::vector<int> lps(m, 0);
+    int len = 0;
+    int i = 1;    
+    while (i < m) {
+        if (pat[i] == pat[len]) {
+            len++;
+            lps[i] = len;
+            i++;
+        } else {
+            if (len != 0) {
+                len = lps[len - 1];
+            } else {
+                lps[i] = 0;
+                i++;
+            }
+        }
+    }
+    return lps;
+}
+
+std::vector<int> KMPSearch(const std::string& txt, const std::string& pat) {
+    if (pat.empty()) {
+        return {};
+    }
+
+    std::vector<int> results;
+
+    int n = txt.size();
+    int m = pat.size();
+    
+    std::vector<int> lps = computeLPSArray(pat);
+    
+    int i = 0;
+    int j = 0;
+    
+    while (i < n) {
+        if (pat[j] == txt[i]) {
+            i++;
+            j++;
+        }
+        
+        if (j == m) {
+            results.push_back(i - j);
+            j = lps[j - 1];
+        } else if (i < n && pat[j] != txt[i]) {
+            if (j != 0) {
+                j = lps[j - 1];
+            } else {
+                i++;
+            }
+        }
+    }
+
+    return results;
+}
+
+std::vector<int> buildBadCharTable(const std::string& pattern) {
+    std::vector<int> badChar(256, -1);
+    for (int i = 0; i < pattern.size(); i++) {
+        badChar[(unsigned char)pattern[i]] = i;
+    }
+    return badChar;
+}
+
+std::vector<int> boyerMooreSearch(const std::string& text, const std::string& pattern) {
+
+    std::vector<int> results;
+    
+    int n = text.size();
+    int m = pattern.size();
+    
+    if (m == 0) {
+        std::cout << "Шаблон пустой." << '\n';
+        return {};
+    }
+    
+    std::vector<int> badChar = buildBadCharTable(pattern);
+    
+    int s = 0;
+    while (s <= n - m) {
+        int j = m - 1;
+        
+        while (j >= 0 && pattern[j] == text[s + j]) {
+            j--;
+        }
+        
+        if (j < 0) {
+            results.push_back(s);
+            s += (s + m < n) ? m - badChar[(unsigned char)text[s + m]] : 1;
+        } else {
+            int shift = std::max(1, j - badChar[(unsigned char)text[s + j]]);
+            s += shift;
+        }
+    }
+
+    return results;
+}
+
+
 int main() {
     std::string inputText;
     int choice;
@@ -553,6 +674,8 @@ int main() {
         std::cout << "Длина слова " << words[i] << " составляет " << arrWithWordsLength[i] << '\n';
     }
 
+    std::cout << '\n';
+
     std::cout << "=======Удаление из всех слов заданный пользователем набор букв и (или) цифр=======" << '\n';
     std::cout << "Введите буквы и цифры, которые нужно удалить: ";    std::string charactersToRemove;
     if (!std::getline(std::cin, charactersToRemove)) {
@@ -591,6 +714,51 @@ int main() {
 
     std::cout << "=======Вывод слов по колонкам=======" << '\n';
     printWordsInColumns(originalWords);
+
+    std::cout << '\n';
+
+    std::cout << "=======РЕАЛИЗАЦИЯ ТРЁХ АЛГОРИТМОВ ПОИСКА=======" << '\n';
+    std::cout << "Введите подстроку для поиска: ";
+    std::string pattern;
+
+    if (!std::getline(std::cin, pattern)) {
+        std::cerr << "Не удалось прочитать образец.\n";
+        return 1;
+    }
+    if (pattern.empty()) {
+        std::cerr << "Образец не должен быть пустым.\n";
+        return 1;
+    }
+
+    std::cout << '\n';
+
+    std::cout << "=======Линейный поиск подстроки=======" << '\n';    
+    std::vector<int> arrIndexLinSearch = linearSearchSub(inputText, pattern);
+    std::cout << "Подстрока найдена на позициях:" << '\n';
+    if (!arrIndexLinSearch.empty())  {
+        for (int pos : arrIndexLinSearch) {
+            std::cout << pos << '\n';
+        }
+        std::cout << '\n';
+    } else {
+        std::cout << "Подстрока не найдена." << '\n';
+    }
+
+    std::cout << "=======Алгоритм КМП=======" << '\n';
+    std::cout << "Подстрока найдена на позициях:" << '\n';
+    std::vector<int> kmpPositions = KMPSearch(inputText, pattern);
+    for (int pos : kmpPositions) {
+        std::cout << pos << '\n';
+    }
+    std::cout << '\n';
+
+    std::cout << "=======Алгоритм Бойера-Мура=======" << '\n';
+    std::vector<int> boyerMoorePositions = boyerMooreSearch(inputText, pattern);
+    std::cout << "Подстрока найдена на позициях:" << '\n';
+    for (int pos : kmpPositions) {
+        std::cout << pos << '\n';
+    }
+    std::cout << '\n';
 
     return 0;
 }
