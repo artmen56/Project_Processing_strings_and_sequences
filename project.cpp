@@ -121,7 +121,7 @@ std::vector<std::string> printReverseWords(const std::vector<std::string>& words
     return reversedWords;
 }
 
-std::vector<std::string> printSortedWordsBubble(std::vector<std::string>& words) {
+std::vector<std::string> printSortedWordsBubble(std::vector<std::string> words) {
     int n = words.size();
     bool swapped;
 
@@ -236,10 +236,15 @@ std::vector<std::vector<std::string>> printCombinedWords(const std::vector<std::
     return {WordsWithOnlyLetters, WordsWithOnlyDigits, WordsWithLettersAndDigits};
 }
 
-std::vector<std::string> replaceLettersOnCapital(std::vector<std::string>& words) {
+std::vector<std::string> replaceLettersOnCapital(const std::vector<std::string>& words) {
+    std::vector<std::string> wordsCopy = words;
     std::vector<std::string> wordsWithCapitalLetters;
-    for (auto& word : words) {
+    for (auto& word : wordsCopy) {
         for (std::size_t i = 0; i < word.size(); ++i) {
+            if (word[i] >= 'A' && word[i] <= 'Z') {
+                break;
+            }
+            
             if (word[i] >= 'a' && word[i] <= 'z') {
                 word[i] = ('A' + (word[i] - 'a'));
                 break;
@@ -249,6 +254,119 @@ std::vector<std::string> replaceLettersOnCapital(std::vector<std::string>& words
     }
 
     return wordsWithCapitalLetters;
+}
+
+std::vector<int> printLengthEveryWord(const std::vector<std::string>& words) {
+    std::vector<int> arrWithWordLength;
+    for (const auto& word : words) {
+        arrWithWordLength.push_back(word.length());
+    }
+    return arrWithWordLength;
+}
+
+std::vector<std::string> removeCharactersFromWords(
+    const std::vector<std::string>& words,
+    const std::string& charactersToRemove) {
+    std::vector<std::string> editedWords;
+
+    for (const auto& word : words) {
+        std::string editedWord;
+
+        for (char c : word) {
+            bool shouldRemove = false;
+
+            for (char unwanted : charactersToRemove) {
+                if (c == unwanted) {
+                    shouldRemove = true;
+                    break;
+                }
+            }
+
+            if (!shouldRemove) {
+                editedWord += c;
+            }
+        }
+
+        editedWords.push_back(editedWord);
+    }
+
+    return editedWords;
+}
+
+std::vector<std::string> replaceDigitsWithLetters(const std::vector<std::string>& words) {
+    std::vector<std::string> editedWords = words;
+    const std::string digitLetters = "abcdefghi";
+
+    for (auto& word : editedWords) {
+        for (char& c : word) {
+            if (c >= '1' && c <= '9') {
+                c = digitLetters[c - '1'];
+            }
+        }
+    }
+
+    return editedWords;
+}
+
+std::vector<std::string> movingNumsInTheEnd(const std::vector<std::string>& words) {
+    std::vector<std::string> editedWords;
+
+    for (const auto& word : words) {
+        std::string editedWord = "";
+        std::string numsString = "";
+        for (std::size_t i = 0; i < word.size(); ++i) {
+            if (word[i] >= '0' && word[i] <= '9') {
+                numsString += word[i];
+            } else {
+                editedWord += word[i];
+            }
+        }
+        editedWord += numsString;
+        editedWords.push_back(editedWord);
+    }
+
+    return editedWords;
+}
+
+void printWordsVertically(const std::vector<std::string>& words) {
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        if (i > 0) {
+            std::cout << '\n';
+        }
+
+        for (char c : words[i]) {
+            std::cout << c << '\n';
+        }
+    }
+}
+
+void printWordsInColumns(const std::vector<std::string>& words) {
+    const std::size_t columnCount = words.size() > 10 ? 3 : 2;
+    std::vector<std::size_t> columnWidths(columnCount, 0);
+
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        const std::size_t column = i % columnCount;
+        if (words[i].size() > columnWidths[column]) {
+            columnWidths[column] = words[i].size();
+        }
+    }
+
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        const std::size_t column = i % columnCount;
+
+        if (column > 0) {
+            std::cout << "  ";
+        }
+
+        for (std::size_t width = words[i].size(); width < columnWidths[column]; ++width) {
+            std::cout << ' ';
+        }
+        std::cout << words[i];
+
+        if (column + 1 == columnCount || i + 1 == words.size()) {
+            std::cout << '\n';
+        }
+    }
 }
 
 int main() {
@@ -262,13 +380,13 @@ int main() {
         std::cerr << "Некорректный выбор. Введите число 1 или 2.\n";
         return 1;
     }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');    
 
     std::cout << '\n';
 
     switch (choice) {
         case 1: {
             std::cout << "=======ВВОД С КЛАВИАТУРЫ=======" << '\n';
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Введите строку: ";
             if (!(std::getline(std::cin, inputText))) {
                 std::cerr << "Ошибка ввода. Пожалуйста, введите корректную строку." << std::endl;
@@ -429,6 +547,50 @@ int main() {
     std::cout << '\n';
 
     std::cout << "=======Вывод количества символов в каждом слове исходной последовательности=======" << '\n';
+    std::vector<int> arrWithWordsLength = printLengthEveryWord(words);
+    
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        std::cout << "Длина слова " << words[i] << " составляет " << arrWithWordsLength[i] << '\n';
+    }
+
+    std::cout << "=======Удаление из всех слов заданный пользователем набор букв и (или) цифр=======" << '\n';
+    std::cout << "Введите буквы и цифры, которые нужно удалить: ";    std::string charactersToRemove;
+    if (!std::getline(std::cin, charactersToRemove)) {
+        std::cerr << "Не удалось прочитать символы для удаления." << '\n';
+        return 1;
+    }
+
+    std::vector<std::string> editedWords = removeCharactersFromWords(words, charactersToRemove);
+    std::cout << "Слова после удаления символов:" << '\n';
+    for (const auto& word : editedWords) {
+        std::cout << word << '\n';
+    }
+
+    std::cout << "=======Замена во всех словах цифр на буквы латинского алфавита=======" << '\n';
+    std::vector<std::string> wordsWithDigitsReplaced = replaceDigitsWithLetters(words);
+    for (const auto& word : wordsWithDigitsReplaced) {
+        std::cout << word << '\n';
+    }
+
+    std::cout << '\n';
+
+    std::cout << "=======Перемещение цифр в конец слов=======" << '\n';
+    
+    std::vector<std::string> wordsWithDigitsAtEnd = movingNumsInTheEnd(words);
+    for (const auto& word : wordsWithDigitsAtEnd) {
+        std::cout << word << '\n';
+    }
+
+    std::cout << '\n';
+
+    std::cout << "=======Вертикальный вывод исходных слов=======" << '\n';
+    std::vector<std::string> originalWords = words;
+    printWordsVertically(originalWords);
+
+    std::cout << '\n';
+
+    std::cout << "=======Вывод слов по колонкам=======" << '\n';
+    printWordsInColumns(originalWords);
 
     return 0;
 }
